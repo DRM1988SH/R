@@ -1,0 +1,2000 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>نظام إدخال الذبائح اليومية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/dayjs@1/dayjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dayjs@1/locale/ar.js"></script>
+    <script>dayjs.locale('ar');</script>
+    <style>
+        :root {
+            --ink: #222;
+            --bg: #fffaf4;
+            --b1: #e7dbcf;
+            --b2: #d9c7b2;
+            --brown: #8b5e34;
+            --blue-btn-bg: #e8f1ff;
+            --blue-btn-color: #0b5bd3;
+            --green-btn-bg: #eafaf0;
+            --green-btn-color: #0b8f41;
+            --amber-btn-bg: #fff6e5;
+            --amber-btn-color: #b45309;
+            --red-btn-bg: #ffe9e9;
+            --red-btn-color: #b91c1c;
+            --purple-btn-bg: #f3e8ff;
+            --purple-btn-color: #7e22ce;
+            --cyan-btn-bg: #e0f2fe;
+            --cyan-btn-color: #0e7490;
+            --btn-height: 55px;
+            --btn-font-size: 20px;
+            --btn-padding: 0 30px;
+            --btn-radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            font-family: "Cairo", system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 1850px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .screen {
+            display: none;
+            background: #fff;
+            border: 1px solid var(--b2);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            width: 100%;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .topnav {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            border: 0;
+            border-radius: var(--btn-radius);
+            padding: var(--btn-padding);
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            height: var(--btn-height);
+            font-size: var(--btn-font-size);
+            min-width: 150px;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .b-blue {
+            background: var(--blue-btn-bg);
+            color: var(--blue-btn-color);
+            border: 2px solid var(--blue-btn-color);
+        }
+
+        .b-green {
+            background: var(--green-btn-bg);
+            color: var(--green-btn-color);
+            border: 2px solid var(--green-btn-color);
+        }
+
+        .b-amber {
+            background: var(--amber-btn-bg);
+            color: var(--amber-btn-color);
+            border: 2px solid var(--amber-btn-color);
+        }
+
+        .b-red {
+            background: var(--red-btn-bg);
+            color: var(--red-btn-color);
+            border: 2px solid var(--red-btn-color);
+        }
+
+        .b-purple {
+            background: var(--purple-btn-bg);
+            color: var(--purple-btn-color);
+            border: 2px solid var(--purple-btn-color);
+        }
+
+        .b-cyan {
+            background: var(--cyan-btn-bg);
+            color: var(--cyan-btn-color);
+            border: 2px solid var(--cyan-btn-color);
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid var(--b1);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid var(--b2);
+            border-radius: 12px;
+            font-size: 18px;
+            height: 55px;
+        }
+
+        select[multiple] {
+            height: auto;
+            min-height: 120px;
+        }
+
+        .row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .g2 {
+            grid-template-columns: 1fr 1fr
+        }
+
+        .g3 {
+            grid-template-columns: repeat(3, 1fr)
+        }
+
+        .g4 {
+            grid-template-columns: repeat(4, 1fr)
+        }
+
+        @media(max-width:900px) {
+            .g2,
+            .g3,
+            .g4 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 2.5pt solid #000;
+            font-size: 16px;
+        }
+
+        thead th {
+            background: #f4eee6;
+            padding: 15px;
+            font-weight: 800;
+            font-size: 18px;
+            border: 2.5pt solid #000;
+        }
+
+        tbody td {
+            border-top: 2.5pt solid #000;
+            padding: 12px;
+            text-align: center;
+            border-left: 2.5pt solid #000;
+            border-right: 2.5pt solid #000;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: 2.5pt solid #000;
+        }
+
+        .h-center {
+            text-align: center;
+        }
+
+        .img200 {
+            height: 220px;
+            width: auto;
+            object-fit: contain;
+            border: 1px dashed var(--b2);
+            border-radius: 15px;
+        }
+
+        .img150 {
+            height: 160px;
+            width: auto;
+            object-fit: contain;
+            border: 1px dashed var(--b2);
+            border-radius: 15px;
+        }
+
+        /* بطاقة غذائية معدلة */
+        .foodcard {
+            position: relative;
+            width: 152mm; /* 15.2 سم طول */
+            height: 35mm; /* 3.5 سم ارتفاع */
+            border: 2.5pt solid #000;
+            padding: 2mm;
+            display: flex;
+            gap: 1mm;
+            align-items: stretch;
+            margin: 0 auto;
+            page-break-after: always;
+            direction: rtl;
+            font-family: "Cairo", sans-serif;
+            box-sizing: border-box;
+        }
+
+        .fc-col {
+            display: flex;
+            flex-direction: column;
+            gap: 1mm;
+            flex: 1;
+            min-height: calc(100% - 5mm);
+        }
+
+        .fc-box {
+            border: 2.5pt solid #000;
+            padding: 1mm;
+            font-size: 9pt;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            flex: 1;
+            min-height: 0;
+            font-weight: bold;
+        }
+
+        .fc-sticker {
+            border: 2.5pt solid #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 20pt;
+            width: 20mm;
+        }
+
+        .fc-img-container {
+            width: 20mm;
+            height: 31mm; /* 3.1 سم ارتفاع */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            border: 2.5pt solid #000;
+            padding: 1mm;
+        }
+
+        .fc-img {
+            width: 100%;
+            height: auto;
+            max-height: 20mm;
+            object-fit: contain;
+        }
+
+        .fc-slaughter-name {
+            font-size: 8pt;
+            text-align: center;
+            margin-top: 1mm;
+            font-weight: bold;
+        }
+
+        .fc-footer {
+            position: absolute;
+            bottom: 1mm;
+            left: 0;
+            right: 0;
+            font-size: 8pt;
+            text-align: center;
+            padding: 1mm 0;
+            border-top: 1px dashed #ccc;
+            margin-top: 1mm;
+        }
+
+        /* نافذة معاينة البطاقة الغذائية */
+        .food-card-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .food-card {
+            width: 152mm;
+            height: 35mm;
+            border: 2.5pt solid #000;
+            display: flex;
+            padding: 2mm;
+            background: white;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .fc-column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            margin: 0 1mm;
+        }
+
+        .fc-label {
+            border: 2.5pt solid #000;
+            height: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 10pt;
+        }
+
+        .fc-value {
+            border: 2.5pt solid #000;
+            height: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14pt;
+            font-weight: bold;
+        }
+
+        /* تنسيق التقارير للطباعة */
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding: 20px;
+            border-bottom: 2px solid #333;
+        }
+
+        .report-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .report-logo {
+            height: 100px;
+            width: auto;
+        }
+
+        .report-meta {
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        .report-footer {
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px dashed #ddd;
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+        }
+
+        @media print {
+            @page {
+                size: 152mm 35mm; /* أبعاد البطاقة الغذائية */
+                margin: 0;
+            }
+            
+            body * {
+                visibility: hidden;
+            }
+
+            .print-content,
+            .print-content * {
+                visibility: visible;
+            }
+
+            .print-content {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 152mm;
+                height: 35mm;
+                padding: 0;
+                margin: 0;
+            }
+
+            .foodcard {
+                page-break-after: always;
+                margin: 0;
+                padding: 2mm;
+                width: 152mm;
+                height: 35mm;
+                border: 2.5pt solid #000;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            table, th, td {
+                border: 2.5pt solid #000 !important;
+            }
+
+            .landscape-report {
+                width: 100%;
+                overflow: visible;
+            }
+            
+            .auto-fit-columns td, 
+            .auto-fit-columns th {
+                white-space: nowrap;
+                width: auto !important;
+                padding: 5px;
+                font-size: 12px;
+            }
+            
+            .report-header {
+                padding: 10px;
+                margin-bottom: 15px;
+            }
+            
+            .report-title {
+                font-size: 22px;
+            }
+            
+            .report-logo {
+                height: 70px;
+            }
+            
+            .report-meta {
+                padding: 10px;
+                margin-bottom: 15px;
+                font-size: 14px;
+            }
+        }
+        
+        /* زر تعديل الفاتورة */
+        .edit-btn {
+            background: var(--amber-btn-bg);
+            color: var(--amber-btn-color);
+            border: 2px solid var(--amber-btn-color);
+            height: 40px;
+            font-size: 16px;
+        }
+        
+        /* زر حفظ التعديلات */
+        .save-btn {
+            background: var(--green-btn-bg);
+            color: var(--green-btn-color);
+            border: 2px solid var(--green-btn-color);
+            height: 40px;
+            font-size: 16px;
+        }
+        
+        /* تعديل مباشر في الجدول */
+        .editable {
+            background-color: #fff8e1;
+        }
+        
+        .edit-input {
+            width: 100%;
+            border: 1px solid #ddd;
+            padding: 5px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        /* تحسينات للهواتف */
+        @media (max-width: 768px) {
+            .btn {
+                height: 45px;
+                font-size: 16px;
+                min-width: 120px;
+                padding: 0 15px;
+            }
+            
+            input, select, textarea {
+                padding: 10px;
+                font-size: 16px;
+                height: 45px;
+            }
+            
+            .img200 {
+                height: 150px;
+            }
+            
+            .card {
+                padding: 15px;
+            }
+            
+            .screen {
+                padding: 15px;
+            }
+            
+            .topnav {
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <div class="topnav no-print" id="mainNav" style="display:none">
+            <button class="btn b-blue" data-goto="hub">الرئيسية</button>
+            <button class="btn b-purple" data-goto="input">الإدخال</button>
+            <button class="btn b-cyan" data-goto="clients">تقرير المتعاملين</button>
+            <button class="btn b-green" data-goto="stats">تقرير الإحصاء</button>
+            <button class="btn b-amber" data-goto="invoices">الفواتير</button>
+            <button class="btn b-red" data-goto="settings" style="display:none" id="settingsBtn">الإعدادات</button>
+            <button class="btn b-red" id="doLogout" style="margin-right:auto">تسجيل خروج</button>
+        </div>
+
+        <section id="welcome" class="screen active">
+            <div class="row" style="justify-content:center;align-items:center;min-height:50vh">
+                <img id="welcomeImg" class="img200" src="https://static.vecteezy.com/system/resources/previews/043/524/239/non_2x/camel-head-silhouette-without-background-vector.jpg" alt>
+                <h2 style="margin:0 30px;color:#5b3d1f;font-size:32px">مرحبًا بكم في نظام المسالخ وسجلات المتعاملين</h2>
+            </div>
+        </section>
+
+        <section id="login" class="screen">
+            <div class="card" style="max-width:600px;margin:0 auto;text-align:center">
+                <img id="loginImg" class="img200" alt>
+                <h3 style="font-size:28px">تسجيل الدخول</h3>
+                <div class="row" style="justify-content:center">
+                    <input id="empId" type="password" placeholder="الرقم الوظيفي" style="max-width:350px;text-align:center;font-size:20px">
+                    <button class="btn b-green" id="doLogin" style="height:60px;font-size:20px">دخول</button>
+                </div>
+                <small class="h-center" style="font-size:16px">تصميم   Musab Ali</small>
+            </div>
+        </section>
+
+        <section id="hub" class="screen">
+            <div class="card h-center">
+                <img id="hubImg" class="img200" alt>
+                <h3 style="font-size:28px">مرحبا بكم في نظام المسالخ وسجلات المتعاملين</h3>
+                <div class="row" style="justify-content:center;margin-top:25px;gap:20px">
+                    <p style="font-size:22px;">جميع البيانات للاستخدام الرسمي فقط غير مصرح بها للاستخدام الشخصي وتداول البيانات.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="input" class="screen">
+            <div class="row">
+                <img id="inputSideImg" class="img200" alt>
+                <div class="h-center" style="flex:1">
+                    <h2 style="font-size:28px">ادخال الذبائح اليومية</h2>
+                    <div id="now" style="color:#555;font-size:20px"></div>
+                </div>
+            </div>
+            <div class="grid g2" style="margin-top:20px;gap:20px">
+                <div class="card">
+                    <div class="grid g2" style="gap:20px">
+                        <div>
+                            <label>الموقع</label>
+                            <select id="site" style="height:60px"></select>
+                        </div>
+                        <div>
+                            <label>رقم التلفون</label>
+                            <input id="phone" type="tel" placeholder="05xxxxxxxx" style="height:60px">
+                        </div>
+                        <div>
+                            <label>اسم المتعامل</label>
+                            <input id="clientName" placeholder="اسم المتعامل" style="height:60px">
+                        </div>
+                        <div>
+                            <label>رقم الفاتورة (يستخدم البادئة)</label>
+                            <input id="invoiceNo" placeholder style="height:60px">
+                        </div>
+                    </div>
+
+                    <div class="grid g3" style="margin-top:20px;gap:20px">
+                        <div>
+                            <label>رقم الذبيحة</label>
+                            <input id="animalNo" style="height:60px">
+                        </div>
+                        <div>
+                            <label>رقم الاستيكر</label>
+                            <select id="sticker" style="height:60px"></select>
+                        </div>
+                        <div>
+                            <label>العدد</label>
+                            <select id="qty" style="height:60px"></select>
+                        </div>
+                    </div>
+
+                    <div class="grid g4" style="margin-top:20px;gap:20px">
+                        <div>
+                            <label>نوع الذبيحة</label>
+                            <select id="animalType" style="height:60px"></select>
+                        </div>
+                        <div>
+                            <label>نوع التقطيع</label>
+                            <select id="cutType" style="height:60px"></select>
+                        </div>
+                        <div>
+                            <label>السعر (درهم)</label>
+                            <input id="price" type="number" min="0" step="0.5" value="0" style="height:60px">
+                        </div>
+                        <div>
+                            <label>الإجمالي</label>
+                            <input id="total" type="number" readonly style="height:60px">
+                        </div>
+                    </div>
+
+                    <div class="grid g2" style="margin-top:20px;gap:20px">
+                        <div>
+                            <label>ملحقات</label>
+                            <select id="addons" multiple style="min-height:120px">
+                                <option>كرش مصران كوارع</option>
+                                <option>كوارع</option>
+                                <option>كرش مصران</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>طريقة الدفع</label>
+                            <select id="payment" style="height:60px">
+                                <option>بطاقة</option>
+                                <option>كاش</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row" style="margin-top:25px;gap:20px">
+                        <button class="btn b-green" id="btnAdd" style="height:60px;font-size:20px">إضافة ذبيحة</button>
+                        <button class="btn b-blue" id="btnPrintInvoice" style="height:60px;font-size:20px">طباعة فاتورة</button>
+                        <button class="btn b-amber" id="btnPrintFoodCard" style="height:60px;font-size:20px">طباعة البطاقة الغذائية</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="h-center" style="font-size:24px">السجلات</h3>
+                    <table id="tblCurrent">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>التاريخ</th>
+                                <th>اسم المتعامل</th>
+                                <th>رقم التلفون</th>
+                                <th>نوع الذبيحة</th>
+                                <th>نوع التقطيع</th>
+                                <th>رقم الفاتورة</th>
+                                <th>العدد</th>
+                                <th>السعر</th>
+                                <th>الإجمالي</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="clients" class="screen">
+            <div class="row">
+                <img id="clientsImg" class="img200" alt>
+                <div class="row" style="gap:15px">
+                    <label>الموقع</label>
+                    <select id="fltSite" style="width:200px;height:50px"></select>
+                    <label>من</label>
+                    <input id="fltFrom" type="date" style="width:200px;height:50px">
+                    <label>إلى</label>
+                    <input id="fltTo" type="date" style="width:200px;height:50px">
+                    <button class="btn b-cyan" id="btnRunClients" style="height:50px">تحديث</button>
+                    <button class="btn b-purple" id="btnExportClientsPdf" style="height:50px">طباعة التقرير</button>
+                </div>
+            </div>
+            <div id="clientsReport">
+                <table id="tblClients" class="auto-fit-columns">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>التاريخ</th>
+                            <th>اسم المتعامل</th>
+                            <th>رقم التلفون</th>
+                            <th>نوع الذبيحة</th>
+                            <th>نوع التقطيع</th>
+                            <th>رقم الفاتورة</th>
+                            <th>العدد</th>
+                            <th>السعر</th>
+                            <th>الإجمالي</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="stats" class="screen">
+            <div class="row">
+                <img id="statsImg" class="img200" alt>
+                <div class="row" style="gap:15px">
+                    <label>الموقع</label>
+                    <select id="fltSite2" style="width:200px;height:50px"></select>
+                    <label>من</label>
+                    <input id="fltFrom2" type="date" style="width:200px;height:50px">
+                    <label>إلى</label>
+                    <input id="fltTo2" type="date" style="width:200px;height:50px">
+                    <button class="btn b-green" id="btnRunStats" style="height:50px">تحديث</button>
+                    <button class="btn b-blue" id="btnExportStatsPdf" style="height:50px">طباعة التقرير</button>
+                </div>
+            </div>
+            <div id="statsReport">
+                <table id="tblStats">
+                    <thead>
+                        <tr>
+                            <th>نوع الذبيحة</th>
+                            <th>نوع التقطيع</th>
+                            <th>عدد الذبائح</th>
+                            <th>العدد الكلي</th>
+                            <th>المبلغ الإجمالي</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="invoices" class="screen">
+            <div class="row">
+                <input id="searchPhone" placeholder="بحث بررقم التلفون" style="max-width:300px;height:50px;font-size:16px">
+                <button class="btn b-amber" id="btnSearchInvoices" style="height:50px">بحث</button>
+            </div>
+            <table id="tblInvoices">
+                <thead>
+                    <tr>
+                        <th>التاريخ</th>
+                        <th>رقم الفاتورة</th>
+                        <th>رقم الذبيحة</th>
+                        <th>رقم الاستيكر</th>
+                        <th>نوع الذبيحة</th>
+                        <th>نوع التقطيع</th>
+                        <th>العدد</th>
+                        <th>السعر</th>
+                        <th>الإجمالي</th>
+                        <th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </section>
+
+        <section id="settings" class="screen">
+            <div class="grid g2" style="gap:20px">
+                <div class="card">
+                    <h3>إعداد المستخدمين</h3>
+                    <div class="grid g3" style="gap:15px">
+                        <input id="setUserId" placeholder="الرقم الوظيفي" style="height:50px">
+                        <select id="setRole" style="height:50px">
+                            <option value="user">مستخدم</option>
+                            <option value="admin">مدير</option>
+                        </select>
+                        <button class="btn b-green" id="btnAddUser" style="height:50px">إضافة</button>
+                    </div>
+                    <table id="tblUsers">
+                        <thead>
+                            <tr>
+                                <th>الرقم الوظيفي</th>
+                                <th>الدور</th>
+                                <th>حذف</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <h3>إعداد المواقع والبادئة</h3>
+                    <div class="grid g3" style="gap:15px">
+                        <input id="setSiteName" placeholder="اسم الموقع" style="height:50px">
+                        <input id="setPrefix" placeholder="بادئة الفاتورة" style="height:50px">
+                        <button class="btn b-blue" id="btnAddSite" style="height:50px">إضافة/تحديث</button>
+                    </div>
+                    <table id="tblSites">
+                        <thead>
+                            <tr>
+                                <th>الموقع</th>
+                                <th>البادئة</th>
+                                <th>حذف</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <h3>إعداد الذبائح والتقطيع والأسعار</h3>
+                    <div class="grid g4" style="gap:15px">
+                        <select id="setAnimal" style="height:50px">
+                            <option>خروف</option>
+                            <option>ماعز</option>
+                            <option>عجل صغير</option>
+                            <option>بقر</option>
+                            <option>حوار صغير</option>
+                            <option>جمل</option>
+                            <option>أخرى…</option>
+                        </select>
+                        <input id="setCustomAnimal" placeholder="نوع (عند اختيار أخرى)" style="height:50px">
+                        <input id="setCut" placeholder="نوع التقطيع (كامل/عزيمة/ثلاجة)" style="height:50px">
+                        <input id="setPrice" type="number" min="0" step="0.5" placeholder="السعر" style="height:50px">
+                    </div>
+                    <div class="row" style="margin-top:15px">
+                        <button class="btn b-purple" id="btnAddRule" style="height:50px">إضافة/تحديث</button>
+                    </div>
+                    <table id="tblRules">
+                        <thead>
+                            <tr>
+                                <th>الذبيحة</th>
+                                <th>التقطيع</th>
+                                <th>السعر</th>
+                                <th>حذف</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <h3>إعدادات الطابعات</h3>
+                    <div class="grid g3" style="gap:15px">
+                        <select id="printerType" style="height:50px">
+                            <option value="Epson-TM-70II">Epson TM-70II</option>
+                            <option value="Epson-TM-U220">Epson TM-U220</option>
+                            <option value="Zebra-ZT-230">Zebra ZT-230</option>
+                            <option value="custom">مخصص</option>
+                        </select>
+                        <input id="customWidth" type="number" placeholder="العرض (مم)" style="height:50px" disabled>
+                        <input id="customHeight" type="number" placeholder="الارتفاع (مم)" style="height:50px" disabled>
+                    </div>
+                    <button class="btn b-blue" id="btnSavePrinter" style="height:50px;margin-top:15px">حفظ إعدادات الطابعة</button>
+                </div>
+
+                <div class="card">
+                    <h3>إعداد الصور</h3>
+                    <div class="grid g4" style="gap:15px">
+                        <div>
+                            <label>شاشة الترحيب</label>
+                            <input id="imgWelcome" type="file" accept="image/*">
+                        </div>
+                        <div>
+                            <label>صورة تسجيل الدخول</label>
+                            <input id="imgLogin" type="file" accept="image/*">
+                        </div>
+                        <div>
+                            <label>صورة الإدخال</label>
+                            <input id="imgInput" type="file" accept="image/*">
+                        </div>
+                        <div>
+                            <label>صورة شاشة التحكم</label>
+                            <input id="imgHub" type="file" accept="image/*">
+                        </div>
+                        <div>
+                            <label>صورة تقرير المتعاملين</label>
+                            <input id="imgClients" type="file" accept="image/*">
+                        </div>
+                        <div>
+                            <label>صورة تقرير الإحصاء</label>
+                            <input id="imgStats" type="file" accept="image/*">
+                        </div>
+                        <div>
+                            <label>صورة البطاقة الغذائية</label>
+                            <input id="imgFoodCard" type="file" accept="image/*">
+                        </div>
+                        <div>
+                            <label>شعار المؤسسة</label>
+                            <input id="imgLogo" type="file" accept="image/*">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>تصميم البطاقة الغذائية</h3>
+                    <div class="grid g3" style="gap:15px">
+                        <select id="cardImgPos" style="height:50px">
+                            <option value="right">الصورة يمين</option>
+                            <option value="left">الصورة يسار</option>
+                        </select>
+                        <input id="cardNote" placeholder="نص الملاحظة أسفل البطاقة" value=" " style="height:50px">
+                        <button class="btn b-amber" id="btnPreviewCard" style="height:50px">معاينة</button>
+                    </div>
+                    <div id="cardPreviewWrap" class="card" style="overflow:auto;margin-top:15px"></div>
+                </div>
+            </div>
+        </section>
+
+        <div id="foodCardContainer" class="food-card-container no-print">
+            <div class="food-card">
+                <div class="fc-img-container">
+                    <img id="fcLogo" class="fc-img" alt="شعار المسلخ">
+                    <div class="fc-slaughter-name" id="fcSlaughterName"></div>
+                </div>
+                
+                <div class="fc-column">
+                    <div class="fc-label">نوع الذبيحة</div>
+                    <div class="fc-value" id="fcAnimalType"></div>
+                </div>
+                
+                <div class="fc-column">
+                    <div class="fc-label">نوع التقطيع</div>
+                    <div class="fc-value" id="fcCutType"></div>
+                </div>
+                
+                <div class="fc-column">
+                    <div class="fc-label">تاريخ الانتاج</div>
+                    <div class="fc-value" id="fcProdDate"></div>
+                </div>
+                
+                <div class="fc-column">
+                    <div class="fc-label">تاريخ الانتهاء</div>
+                    <div class="fc-value" id="fcExpDate"></div>
+                </div>
+                
+                <div class="fc-sticker" id="fcSticker"></div>
+                
+                <div class="fc-footer">
+
+                </div>
+                
+                <button id="closeFoodCard" class="btn b-red" style="position:absolute;top:10px;right:10px">إغلاق</button>
+                <button id="printFoodCard" class="btn b-blue" style="position:absolute;top:10px;left:10px">طباعة</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DBKEY = 'slaughter-app-v3';
+        const state = {
+            screen: 'welcome',
+            logged: false,
+            loggedId: null,
+            role: 'user',
+            data: getDefaults(),
+            editingIndex: null,
+            editingRow: null,
+            editingCell: null
+        };
+
+        // تحميل البيانات المحفوظة عند بدء التشغيل
+        function loadData() {
+            const savedData = localStorage.getItem(DBKEY);
+            if (savedData) {
+                state.data = JSON.parse(savedData);
+            }
+            
+            // تحميل حالة تسجيل الدخول
+            const savedState = localStorage.getItem('slaughter-app-state');
+            if (savedState) {
+                const parsed = JSON.parse(savedState);
+                state.logged = parsed.logged || false;
+                state.loggedId = parsed.loggedId || null;
+                state.role = parsed.role || 'user';
+                state.screen = parsed.screen || 'welcome';
+            }
+        }
+
+        function save() {
+            localStorage.setItem(DBKEY, JSON.stringify(state.data));
+            localStorage.setItem('slaughter-app-state', JSON.stringify({
+                logged: state.logged,
+                loggedId: state.loggedId,
+                role: state.role,
+                screen: state.screen
+            }));
+        }
+
+        function getDefaults() {
+            return {
+                users: [{
+                    id: '70062',
+                    role: 'admin'
+                }],
+                sites: [{
+                    name: 'مسلخ مدينة زايد',
+                    prefix: 'ZAY-'
+                }, {
+                    name: 'مسلخ مدينة ليوا',
+                    prefix: 'LIW-'
+                }, {
+                    name: 'مسلخ مدينة المرفأ',
+                    prefix: 'MRF-'
+                }],
+                rules: [{
+                    animal: 'خروف',
+                    cut: 'كامل',
+                    price: 0
+                }, {
+                    animal: 'خروف',
+                    cut: 'عزيمة',
+                    price: 0
+                }],
+                images: {
+                    welcome: "https://static.vecteezy.com/system/resources/previews/043/524/239/non_2x/camel-head-silhouette-without-background-vector.jpg",
+                    login: null,
+                    input: null,
+                    hub: null,
+                    logo: null,
+                    foodcard: null
+                },
+                printers: {
+                    selected: 'Epson-TM-70II',
+                    customWidth: 80,
+                    customHeight: 297
+                },
+                printerSettings: {
+                    'Epson-TM-70II': { width: 80, height: 297 },
+                    'Epson-TM-U220': { width: 80, height: 297 },
+                    'Zebra-ZT-230': { width: 152, height: 35 }
+                },
+                cardNote: ' ',
+                clients: {},
+                entries: []
+            }
+        }
+
+        const $ = (s, r = document) => r.querySelector(s);
+        const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+        function setScreen(id) {
+            if (id === 'settings' && state.role !== 'admin') {
+                return alert('لا تمتلك صلاحية الوصول إلى هذه الصفحة');
+            }
+            
+            $$('.screen').forEach(x => x.classList.remove('active'));
+            $('#' + id).classList.add('active');
+            state.screen = id;
+            $('#mainNav').style.display = state.logged ? 'flex' : 'none';
+            $('#settingsBtn').style.display = state.role === 'admin' ? 'inline-flex' : 'none';
+            
+            if (id === 'welcome') {
+                setTimeout(() => {
+                    if (state.screen === 'welcome') setScreen('login');
+                }, 3000);
+            }
+        }
+
+        function populate(sel, arr) {
+            sel.innerHTML = '';
+            arr.forEach(v => {
+                const o = document.createElement('option');
+                o.value = v;
+                o.textContent = v;
+                sel.appendChild(o);
+            });
+        }
+
+        function refreshImages() {
+            const im = state.data.images;
+            $('#welcomeImg').src = im.welcome;
+            $('#loginImg').src = im.login || im.welcome;
+            $('#inputSideImg').src = im.input || im.welcome;
+            $('#hubImg').src = im.hub || im.welcome;
+            $('#clientsImg').src = im.clients || im.welcome;
+            $('#statsImg').src = im.stats || im.welcome;
+        }
+
+        function initStickerQty() {
+            populate($('#sticker'), Array.from({
+                length: 1000
+            }, (_, i) => i + 1));
+            populate($('#qty'), Array.from({
+                length: 1000
+            }, (_, i) => i + 1));
+        }
+
+        function refreshSites() {
+            populate($('#site'), state.data.sites.map(s => s.name));
+            populate($('#fltSite'), ['الكل', ...state.data.sites.map(s => s.name)]);
+            populate($('#fltSite2'), ['الكل', ...state.data.sites.map(s => s.name)]);
+        }
+
+        function refreshRules() {
+            populate($('#animalType'), Array.from(new Set(state.data.rules.map(r => r.animal)));
+            populate($('#cutType'), Array.from(new Set(state.data.rules.map(r => r.cut)));
+            const tb = $('#tblRules tbody');
+            tb.innerHTML = '';
+            state.data.rules.forEach((r, i) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                <td>${r.animal}</td>
+                <td>${r.cut}</td>
+                <td>${r.price}</td>
+                <td><button class="btn b-red" data-del-rule="${i}" style="height:40px">حذف</button></td>
+            `;
+                tb.appendChild(tr);
+            });
+        }
+
+        function refreshUsers() {
+            const tb = $('#tblUsers tbody');
+            tb.innerHTML = '';
+            state.data.users.forEach((u, i) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                <td>${u.id}</td>
+                <td>${u.role}</td>
+                <td><button class="btn b-red" data-del-user="${i}" style="height:40px">حذف</button></td>
+            `;
+                tb.appendChild(tr);
+            });
+        }
+
+        function refreshSitesTable() {
+            const tb = $('#tblSites tbody');
+            tb.innerHTML = '';
+            state.data.sites.forEach((s, i) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                <td>${s.name}</td>
+                <td>${s.prefix||''}</td>
+                <td><button class="btn b-red" data-del-site="${i}" style="height:40px">حذف</button></td>
+            `;
+                tb.appendChild(tr);
+            });
+        }
+
+        function refreshPrinterSettings() {
+            $('#printerType').value = state.data.printers.selected;
+            $('#customWidth').value = state.data.printers.customWidth;
+            $('#customHeight').value = state.data.printers.customHeight;
+            
+            if (state.data.printers.selected === 'custom') {
+                $('#customWidth').disabled = false;
+                $('#customHeight').disabled = false;
+            } else {
+                $('#customWidth').disabled = true;
+                $('#customHeight').disabled = true;
+            }
+        }
+
+        function getInvoiceDimensions() {
+            if (state.data.printers.selected === 'custom') {
+                return {
+                    width: state.data.printers.customWidth,
+                    height: state.data.printers.customHeight
+                };
+            }
+            return state.data.printerSettings[state.data.printers.selected] || 
+                   { width: 80, height: 297 };
+        }
+
+        function getPrice(a, c) {
+            const r = state.data.rules.find(x => x.animal === a && x.cut === c);
+            return r ? Number(r.price) : 0;
+        }
+
+        function calcTotal() {
+            const q = +$('#qty').value || 0;
+            const p = +$('#price').value || 0;
+            $('#total').value = (q * p).toFixed(2);
+        }
+
+        function guessInvoice() {
+            const s = $('#site').value;
+            const site = state.data.sites.find(x => x.name === s);
+            const pref = site?.prefix || '';
+            const seq = String(state.data.entries.length + 1).padStart(5, '0');
+            $('#invoiceNo').value = `${pref}${seq}`;
+        }
+
+        function upsertClient(p, n) {
+            if (!p) return;
+            if (n) state.data.clients[p] = n;
+            save();
+        }
+
+        function onPhone() {
+            const p = $('#phone').value.trim();
+            if (p && state.data.clients[p]) $('#clientName').value = state.data.clients[p];
+        }
+
+        function renderCurrent() {
+            const tb = $('#tblCurrent tbody');
+            tb.innerHTML = '';
+            state.data.entries.slice(-50).forEach((e, i) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                <td>${i+1}</td>
+                <td>${dayjs(e.date).format('YYYY-MM-DD HH:mm')}</td>
+                <td>${e.clientName}</td>
+                <td>${e.phone}</td>
+                <td>${e.animalType}</td>
+                <td>${e.cutType}</td>
+                <td>${e.invoiceNo}</td>
+                <td>${e.qty}</td>
+                <td>${e.price}</td>
+                <td>${e.total.toFixed(2)}</td>
+            `;
+                tb.appendChild(tr);
+            });
+        }
+
+        function clearInputFields() {
+            $('#phone').value = '';
+            $('#clientName').value = '';
+            $('#invoiceNo').value = '';
+            $('#animalNo').value = '';
+            $('#sticker').value = '';
+            $('#qty').value = '';
+            $('#animalType').value = '';
+            $('#cutType').value = '';
+            $('#price').value = '0';
+            $('#total').value = '';
+            $('#addons').selectedIndex = -1;
+            $('#payment').value = 'بطاقة';
+        }
+
+        function addEntry() {
+            const e = {
+                date: new Date().toISOString(),
+                site: $('#site').value,
+                phone: $('#phone').value.trim(),
+                clientName: $('#clientName').value.trim(),
+                invoiceNo: $('#invoiceNo').value.trim(),
+                animalNo: $('#animalNo').value.trim(),
+                sticker: +$('#sticker').value,
+                animalType: $('#animalType').value,
+                cutType: $('#cutType').value,
+                qty: +$('#qty').value,
+                price: +$('#price').value,
+                total: +$('#total').value,
+                addons: Array.from($('#addons').selectedOptions).map(o => o.value),
+                payment: $('#payment').value
+            };
+            
+            upsertClient(e.phone, e.clientName);
+            
+            if (state.editingIndex !== null) {
+                state.data.entries[state.editingIndex] = e;
+                state.editingIndex = null;
+                $('#btnAdd').textContent = 'إضافة ذبيحة';
+                $('#btnAdd').classList.remove('save-btn');
+                $('#btnAdd').classList.add('b-green');
+            } else {
+                state.data.entries.push(e);
+            }
+            
+            save();
+            renderCurrent();
+            renderInvoices();
+            alert('تم الحفظ');
+            
+            if (state.editingIndex === null) {
+                clearInputFields();
+            }
+        }
+
+        function expiryDays(a) {
+            return (a === 'خروف' || a === 'ماعز') ? 14 : 21;
+        }
+
+        function buildInvoice(e) {
+            const dim = getInvoiceDimensions();
+            const img = state.data.images.logo || state.data.images.welcome || '';
+            return `
+            <div style="border:2.5pt solid #000;border-radius:15px;padding:20px;width:${dim.width}mm;min-height:${dim.height}mm;margin:0 auto">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+                    ${img?`<img src='${img}' style='height:30px'>`:''}
+                    <h2 style="margin:0;font-size:${dim.width > 90 ? '24px' : '18px'}">فاتورة - ${e.site}</h2>
+                </div>
+                <table style="width:100%;font-size:${dim.width > 90 ? '18px' : '14px'};border-collapse:collapse;border:2.5pt solid #000">
+                    <tbody>
+                        <tr><td style="padding:8px;width:30%;border:2.5pt solid #000"><b>التاريخ</b></td><td style="padding:8px;border:2.5pt solid #000">${dayjs(e.date).format('YYYY-MM-DD HH:mm')}</td></tr>
+                        <tr><td style="padding:8px;border:2.5pt solid #000"><b>رقم الفاتورة</b></td><td style="padding:8px;border:2.5pt solid #000">${e.invoiceNo}</td></tr>
+                        <tr><td style="padding:8px;border:2.5pt solid #000"><b>رقم الذبيحة</b></td><td style="padding:8px;border:2.5pt solid #000">${e.animalNo}</td></tr>
+                        <tr><td style="padding:8px;border:2.5pt solid #000"><b>رقم الاستيكر</b></td><td style="padding:8px;border:2.5pt solid #000">${e.sticker}</td></tr>
+                        <tr><td style="padding:8px;border:2.5pt solid #000"><b>نوع الذبيحة</b></td><td style="padding:8px;border:2.5pt solid #000">${e.animalType}</td></tr>
+                        <tr><td style="padding:8px;border:2.5pt solid #000"><b>نوع التقطيع</b></td><td style="padding:8px;border:2.5pt solid #000">${e.cutType}</td></tr>
+                        <tr><td style="padding:8px;border:2.5pt solid #000"><b>العدد</b></td><td style="padding:8px;border:2.5pt solid #000">${e.qty}</td></tr>
+                        <tr><td style="padding:8px;border:2.5pt solid #000"><b>السعر</b></td><td style="padding:8px;border:2.5pt solid #000">${e.price}</td></tr>
+                        <tr><td style="padding:8px;border:2.5pt solid #000"><b>الإجمالي</b></td><td style="padding:8px;border:2.5pt solid #000">${e.total.toFixed(2)} درهم</td></tr>
+                    </tbody>
+                </table>
+                <div style="margin-top:15px;text-align:center;font-size:${dim.width > 90 ? '16px' : '12px'}">
+                    نسعد دوماً لخدمتكم - ${e.site}
+                </div>
+            </div>`;
+        }
+
+        function buildFoodCard(e) {
+            const img = state.data.images.foodcard || state.data.images.logo || '';
+            const slaughterName = e.site || 'المسلخ';
+            const prodDate = dayjs().format('YYYY-MM-DD');
+            const expDays = expiryDays(e.animalType);
+            const expDate = dayjs().add(expDays, 'day').format('YYYY-MM-DD');
+            
+            return `
+            <div class="foodcard">
+                <div class="fc-img-container">
+                    ${img ? `<img src="${img}" class="fc-img">` : ''}
+                    <div class="fc-slaughter-name">${slaughterName}</div>
+                </div>
+                
+                <div class="fc-col">
+                    <div class="fc-box">نوع الذبيحة</div>
+                    <div class="fc-box">${e.animalType}</div>
+                </div>
+                
+                <div class="fc-col">
+                    <div class="fc-box">نوع التقطيع</div>
+                    <div class="fc-box">${e.cutType}</div>
+                </div>
+                
+                <div class="fc-col">
+                    <div class="fc-box">تاريخ الانتاج</div>
+                    <div class="fc-box">${prodDate}</div>
+                </div>
+                
+                <div class="fc-col">
+                    <div class="fc-box">تاريخ الانتهاء</div>
+                    <div class="fc-box">${expDate}</div>
+                </div>
+                
+                <div class="fc-sticker">${e.sticker}</div>
+                
+                <div class="fc-footer">
+                    ${state.data.cardNote || ' '}
+                </div>
+            </div>`;
+        }
+
+        function printInvoiceLast() {
+            const e = state.data.entries[state.data.entries.length - 1];
+            if (!e) return alert('لا بيانات');
+            
+            const printContent = document.createElement('div');
+            printContent.className = 'print-content';
+            printContent.innerHTML = buildInvoice(e);
+            
+            document.body.appendChild(printContent);
+            window.print();
+            setTimeout(() => {
+                document.body.removeChild(printContent);
+            }, 500);
+        }
+        
+        function printFoodCardLast() {
+            const e = state.data.entries[state.data.entries.length - 1];
+            if (!e) return alert('لا بيانات');
+            
+            const printContent = document.createElement('div');
+            printContent.className = 'print-content';
+            printContent.innerHTML = buildFoodCard(e);
+            
+            document.body.appendChild(printContent);
+            
+            // إعدادات خاصة بالطباعة
+            const printSettings = {
+                silent: true,
+                printBackground: true,
+                margin: 'none',
+                pageSize: {
+                    width: 152 * 3.78, // تحويل المليمتر إلى بكسل (3.78 بكسل لكل مليمتر)
+                    height: 35 * 3.78
+                }
+            };
+            
+            window.print(printSettings);
+            
+            setTimeout(() => {
+                document.body.removeChild(printContent);
+                clearInputFields();
+            }, 500);
+        }
+
+        function filter(site, from, to) {
+            return state.data.entries.filter(e => {
+                if (site && site !== 'الكل' && e.site !== site) return false;
+                const d = dayjs(e.date);
+                if (from && d.isBefore(dayjs(from).startOf('day'))) return false;
+                if (to && d.isAfter(dayjs(to).endOf('day'))) return false;
+                return true;
+            });
+        }
+
+        function runClients() {
+            const site = $('#fltSite').value;
+            const from = $('#fltFrom').value;
+            const to = $('#fltTo').value;
+            const rows = filter(site, from, to);
+            const tb = $('#tblClients tbody');
+            tb.innerHTML = '';
+            rows.forEach((e, i) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                <td>${i+1}</td>
+                <td>${dayjs(e.date).format('YYYY-MM-DD HH:mm')}</td>
+                <td>${e.clientName}</td>
+                <td>${e.phone}</td>
+                <td>${e.animalType}</td>
+                <td>${e.cutType}</td>
+                <td>${e.invoiceNo}</td>
+                <td>${e.qty}</td>
+                <td>${e.price}</td>
+                <td>${e.total.toFixed(2)}</td>
+            `;
+                tb.appendChild(tr);
+            });
+        }
+
+        function buildReportHeader(title) {
+            const logo = state.data.images.logo ?
+                `<img src="${state.data.images.logo}" class="report-logo">` : '';
+            return `
+            <div class="report-header">
+                ${logo}
+                <div style="flex-grow:1; text-align:center">
+                    <h1 class="report-title">${title}</h1>
+                    <p style="margin:0;font-size:18px">${dayjs().format('YYYY-MM-DD HH:mm')}</p>
+                </div>
+            </div>`;
+        }
+
+        function exportClientsPdf() {
+            const site = $('#fltSite').value;
+            const from = $('#fltFrom').value;
+            const to = $('#fltTo').value;
+            const title = `تقرير المتعاملين - ${site !== 'الكل' ? site : 'الكل'}`;
+            const header = buildReportHeader(title);
+            
+            const content = `
+            <div class="landscape-report">
+                ${header}
+                <div class="report-meta">
+                    <p><b>الفترة:</b> ${from||'البداية'} إلى ${to||'النهاية'}</p>
+                </div>
+                <table class="auto-fit-columns" style="width:100%;border:2.5pt solid #000">
+                    ${$('#tblClients').innerHTML}
+                </table>
+                <div class="report-footer">
+                    <p>عدد السجلات: ${$('#tblClients tbody').children.length}</p>
+                </div>
+            </div>`;
+            
+            const printContent = document.createElement('div');
+            printContent.className = 'print-content';
+            printContent.innerHTML = content;
+            
+            document.body.appendChild(printContent);
+            window.print();
+            setTimeout(() => {
+                document.body.removeChild(printContent);
+            }, 500);
+        }
+
+        function runStats() {
+            const site = $('#fltSite2').value;
+            const from = $('#fltFrom2').value;
+            const to = $('#fltTo2').value;
+            const rows = filter(site, from, to);
+            const grouped = rows.reduce((acc, e) => {
+                const key = `${e.animalType}-${e.cutType}`;
+                if (!acc[key]) acc[key] = {
+                    animalType: e.animalType,
+                    cutType: e.cutType,
+                    count: 0,
+                    qty: 0,
+                    total: 0
+                };
+                acc[key].count++;
+                acc[key].qty += e.qty;
+                acc[key].total += e.total;
+                return acc;
+            }, {});
+            const stats = Object.values(grouped);
+            const tb = $('#tblStats tbody');
+            tb.innerHTML = '';
+            stats.forEach(s => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                <td>${s.animalType}</td>
+                <td>${s.cutType}</td>
+                <td>${s.count}</td>
+                <td>${s.qty}</td>
+                <td>${s.total.toFixed(2)}</td>
+            `;
+                tb.appendChild(tr);
+            });
+        }
+
+        function exportStatsPdf() {
+            const site = $('#fltSite2').value;
+            const from = $('#fltFrom2').value;
+            const to = $('#fltTo2').value;
+            const title = `تقرير الإحصاء والمالية - ${site !== 'الكل' ? site : 'الكل'}`;
+            const header = buildReportHeader(title);
+            
+            const content = `
+            <div class="landscape-report">
+                ${header}
+                <div class="report-meta">
+                    <p><b>الفترة:</b> ${from||'البداية'} إلى ${to||'النهاية'}</p>
+                </div>
+                <table style="width:100%;border:2.5pt solid #000">
+                    ${$('#tblStats').innerHTML}
+                </table>
+                <div class="report-footer">
+                    <p>عدد الأنواع: ${$('#tblStats tbody').children.length}</p>
+                </div>
+            </div>`;
+            
+            const printContent = document.createElement('div');
+            printContent.className = 'print-content';
+            printContent.innerHTML = content;
+            
+            document.body.appendChild(printContent);
+            window.print();
+            setTimeout(() => {
+                document.body.removeChild(printContent);
+            }, 500);
+        }
+
+        function renderInvoices() {
+            const tb = $('#tblInvoices tbody');
+            tb.innerHTML = '';
+            const phone = $('#searchPhone').value.trim();
+            const filtered = phone ? state.data.entries.filter(e => e.phone === phone) : state.data.entries.slice(-100).reverse();
+            filtered.forEach((e, i) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                <td>${dayjs(e.date).format('YYYY-MM-DD HH:mm')}</td>
+                <td>${e.invoiceNo}</td>
+                <td>${e.animalNo}</td>
+                <td>${e.sticker}</td>
+                <td>${e.animalType}</td>
+                <td>${e.cutType}</td>
+                <td>${e.qty}</td>
+                <td>${e.price}</td>
+                <td>${e.total.toFixed(2)}</td>
+                <td>
+                    <button class="btn b-blue" data-print-invoice="${i}" style="height:40px;font-size:16px">طباعة</button>
+                    <button class="btn edit-btn" data-edit-invoice="${i}" style="height:40px;font-size:16px">تعديل</button>
+                </td>
+            `;
+                tb.appendChild(tr);
+            });
+        }
+
+        function startEdit(rowIndex, cellIndex, cell) {
+            if (state.editingCell) {
+                saveEdit();
+            }
+            
+            const entry = state.data.entries[rowIndex];
+            const cellValue = cell.textContent;
+            const input = document.createElement('input');
+            input.className = 'edit-input';
+            input.value = cellValue;
+            
+            if (cellIndex === 6) {
+                input.type = 'number';
+                input.min = '1';
+            } else if (cellIndex === 7) {
+                input.type = 'number';
+                input.step = '0.5';
+                input.min = '0';
+            } else {
+                input.type = 'text';
+            }
+            
+            cell.innerHTML = '';
+            cell.appendChild(input);
+            input.focus();
+            
+            state.editingRow = rowIndex;
+            state.editingCell = cellIndex;
+            state.editingElement = input;
+        }
+
+        function saveEdit() {
+            if (state.editingRow === null || state.editingCell === null) return;
+            
+            const newValue = state.editingElement.value;
+            const entry = state.data.entries[state.editingRow];
+            
+            switch(state.editingCell) {
+                case 1:
+                    entry.invoiceNo = newValue;
+                    break;
+                case 2:
+                    entry.animalNo = newValue;
+                    break;
+                case 3:
+                    entry.sticker = +newValue;
+                    break;
+                case 4:
+                    entry.animalType = newValue;
+                    break;
+                case 5:
+                    entry.cutType = newValue;
+                    break;
+                case 6:
+                    entry.qty = +newValue;
+                    break;
+                case 7:
+                    entry.price = +newValue;
+                    break;
+            }
+            
+            if (state.editingCell === 6 || state.editingCell === 7) {
+                entry.total = entry.qty * entry.price;
+            }
+            
+            save();
+            renderInvoices();
+            renderCurrent();
+            
+            state.editingRow = null;
+            state.editingCell = null;
+            state.editingElement = null;
+        }
+
+        function doLogout() {
+            state.logged = false;
+            state.loggedId = null;
+            state.role = 'user';
+            setScreen('login');
+        }
+
+        function init() {
+            loadData();
+            
+            if (state.logged) {
+                setScreen(state.screen);
+            } else {
+                setScreen('welcome');
+            }
+            
+            refreshImages();
+            initStickerQty();
+            refreshSites();
+            refreshRules();
+            refreshUsers();
+            refreshSitesTable();
+            refreshPrinterSettings();
+            renderCurrent();
+            renderInvoices();
+            $('#now').textContent = dayjs().format('dddd, D MMMM YYYY');
+        }
+
+        function handleFile(e, target) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    state.data.images[target] = e.target.result;
+                    save();
+                    refreshImages();
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function previewFoodCard() {
+            const e = {
+                site: $('#site').value || 'مسلخ تجريبي',
+                animalType: $('#animalType').value || 'خروف',
+                cutType: $('#cutType').value || 'عزيمة',
+                sticker: $('#sticker').value || '5678',
+                date: new Date().toISOString()
+            };
+            $('#cardPreviewWrap').innerHTML = buildFoodCard(e);
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        // Events
+        document.addEventListener('click', e => {
+            const goto = e.target.closest('[data-goto]');
+            if (goto) {
+                setScreen(goto.dataset.goto);
+            }
+            if (e.target.id === 'doLogin') {
+                const empId = $('#empId').value;
+                const user = state.data.users.find(u => u.id === empId);
+                if (user) {
+                    state.logged = true;
+                    state.loggedId = user.id;
+                    state.role = user.role;
+                    setScreen('hub');
+                } else {
+                    alert('رقم وظيفي غير صحيح');
+                }
+            }
+            if (e.target.id === 'doLogout') {
+                doLogout();
+            }
+            if (e.target.id === 'btnAdd') {
+                addEntry();
+            }
+            if (e.target.id === 'btnPrintFoodCard') {
+                printFoodCardLast();
+            }
+            if (e.target.id === 'btnPrintInvoice') {
+                printInvoiceLast();
+            }
+            if (e.target.id === 'btnRunClients') {
+                runClients();
+            }
+            if (e.target.id === 'btnExportClientsPdf') {
+                exportClientsPdf();
+            }
+            if (e.target.id === 'btnRunStats') {
+                runStats();
+            }
+            if (e.target.id === 'btnExportStatsPdf') {
+                exportStatsPdf();
+            }
+            if (e.target.id === 'btnSearchInvoices') {
+                renderInvoices();
+            }
+            if (e.target.id === 'btnAddUser') {
+                const id = $('#setUserId').value;
+                const role = $('#setRole').value;
+                if (!id) return alert('أدخل الرقم الوظيفي');
+                const existing = state.data.users.find(u => u.id === id);
+                if (existing) {
+                    existing.role = role;
+                } else {
+                    state.data.users.push({
+                        id,
+                        role
+                    });
+                }
+                save();
+                refreshUsers();
+            }
+            const delUser = e.target.dataset.delUser;
+            if (delUser) {
+                state.data.users.splice(delUser, 1);
+                save();
+                refreshUsers();
+            }
+            if (e.target.id === 'btnAddSite') {
+                const name = $('#setSiteName').value;
+                const prefix = $('#setPrefix').value;
+                if (!name) return alert('أدخل اسم الموقع');
+                const existing = state.data.sites.find(s => s.name === name);
+                if (existing) {
+                    existing.prefix = prefix;
+                } else {
+                    state.data.sites.push({
+                        name,
+                        prefix
+                    });
+                }
+                save();
+                refreshSitesTable();
+                refreshSites();
+            }
+            const delSite = e.target.dataset.delSite;
+            if (delSite) {
+                state.data.sites.splice(delSite, 1);
+                save();
+                refreshSitesTable();
+                refreshSites();
+            }
+            if (e.target.id === 'btnAddRule') {
+                const animal = $('#setAnimal').value === 'أخرى…' ? $('#setCustomAnimal').value : $('#setAnimal').value;
+                const cut = $('#setCut').value;
+                const price = +$('#setPrice').value;
+                if (!animal || !cut || price < 0) return alert('أدخل بيانات صحيحة');
+                const existing = state.data.rules.find(r => r.animal === animal && r.cut === cut);
+                if (existing) {
+                    existing.price = price;
+                } else {
+                    state.data.rules.push({
+                        animal,
+                        cut,
+                        price
+                    });
+                }
+                save();
+                refreshRules();
+            }
+            const delRule = e.target.dataset.delRule;
+            if (delRule) {
+                state.data.rules.splice(delRule, 1);
+                save();
+                refreshRules();
+            }
+            const printInvoice = e.target.dataset.printInvoice;
+            if (printInvoice) {
+                const e = state.data.entries[printInvoice];
+                if (e) {
+                    const printContent = document.createElement('div');
+                    printContent.className = 'print-content';
+                    printContent.innerHTML = buildInvoice(e);
+                    document.body.appendChild(printContent);
+                    window.print();
+                    document.body.removeChild(printContent);
+                }
+            }
+            const editInvoice = e.target.dataset.editInvoice;
+            if (editInvoice) {
+                const entry = state.data.entries[editInvoice];
+                if (entry) {
+                    $('#site').value = entry.site;
+                    $('#phone').value = entry.phone;
+                    $('#clientName').value = entry.clientName;
+                    $('#invoiceNo').value = entry.invoiceNo;
+                    $('#animalNo').value = entry.animalNo;
+                    $('#sticker').value = entry.sticker;
+                    $('#animalType').value = entry.animalType;
+                    $('#cutType').value = entry.cutType;
+                    $('#qty').value = entry.qty;
+                    $('#price').value = entry.price;
+                    $('#total').value = entry.total.toFixed(2);
+                    
+                    const addonsSelect = $('#addons');
+                    Array.from(addonsSelect.options).forEach(option => {
+                        option.selected = entry.addons.includes(option.value);
+                    });
+                    
+                    $('#payment').value = entry.payment;
+                    
+                    state.editingIndex = editInvoice;
+                    
+                    $('#btnAdd').textContent = 'حفظ التعديلات';
+                    $('#btnAdd').classList.remove('b-green');
+                    $('#btnAdd').classList.add('save-btn');
+                    
+                    setScreen('input');
+                }
+            }
+            if (e.target.id === 'btnPreviewCard') {
+                previewFoodCard();
+            }
+            if (e.target.id === 'closeFoodCard') {
+                $('#foodCardContainer').style.display = 'none';
+            }
+            if (e.target.id === 'printFoodCard') {
+                const printContent = document.createElement('div');
+                printContent.className = 'print-content';
+                printContent.innerHTML = $('#foodCardContainer').querySelector('.food-card').outerHTML;
+                
+                document.body.appendChild(printContent);
+                window.print();
+                setTimeout(() => {
+                    document.body.removeChild(printContent);
+                }, 500);
+            }
+            
+            if (e.target.id === 'btnSavePrinter') {
+                state.data.printers.selected = $('#printerType').value;
+                state.data.printers.customWidth = +$('#customWidth').value || 80;
+                state.data.printers.customHeight = +$('#customHeight').value || 297;
+                save();
+                alert('تم حفظ إعدادات الطابعة');
+            }
+            
+            if (e.target.id === 'printerType') {
+                if (e.target.value === 'custom') {
+                    $('#customWidth').disabled = false;
+                    $('#customHeight').disabled = false;
+                } else {
+                    $('#customWidth').disabled = true;
+                    $('#customHeight').disabled = true;
+                }
+            }
+            
+            const cell = e.target.closest('#tblInvoices tbody td');
+            if (cell && !e.target.closest('button') && state.screen === 'invoices') {
+                const row = cell.parentElement;
+                const rowIndex = Array.from(row.parentElement.children).indexOf(row);
+                const cellIndex = Array.from(row.children).indexOf(cell);
+                
+                if (cellIndex > 0 && cellIndex < 8) {
+                    startEdit(rowIndex, cellIndex, cell);
+                }
+            }
+        });
+        
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && state.editingElement) {
+                saveEdit();
+            }
+        });
+
+        $('#animalType').addEventListener('change', () => {
+            const animal = $('#animalType').value;
+            const cut = $('#cutType').value;
+            const price = getPrice(animal, cut);
+            $('#price').value = price;
+            calcTotal();
+        });
+
+        $('#cutType').addEventListener('change', () => {
+            const animal = $('#animalType').value;
+            const cut = $('#cutType').value;
+            const price = getPrice(animal, cut);
+            $('#price').value = price;
+            calcTotal();
+        });
+
+        $('#qty').addEventListener('input', calcTotal);
+        $('#price').addEventListener('input', calcTotal);
+        $('#site').addEventListener('change', guessInvoice);
+        $('#phone').addEventListener('blur', onPhone);
+
+        $('#imgWelcome').addEventListener('change', e => handleFile(e, 'welcome'));
+        $('#imgLogin').addEventListener('change', e => handleFile(e, 'login'));
+        $('#imgInput').addEventListener('change', e => handleFile(e, 'input'));
+        $('#imgHub').addEventListener('change', e => handleFile(e, 'hub'));
+        $('#imgClients').addEventListener('change', e => handleFile(e, 'clients'));
+        $('#imgStats').addEventListener('change', e => handleFile(e, 'stats'));
+        $('#imgFoodCard').addEventListener('change', e => handleFile(e, 'foodcard'));
+        $('#imgLogo').addEventListener('change', e => handleFile(e, 'logo'));
+
+document.addEventListener('DOMContentLoaded', function() {
+    console.log("DOM fully loaded and parsed");
+    try {
+        init();
+        // تحقق من تحميل dayjs
+        if(typeof dayjs === 'undefined') {
+            throw new Error("DayJS not loaded");
+        }
+        console.log("Initialization completed");
+        // تخطي شاشة الترحيب بعد 3 ثواني إذا لم يتم التحويل تلقائياً
+        setTimeout(function() {
+            if(state.screen === 'welcome') {
+                setScreen('login');
+            }
+        }, 3000);
+    } catch(error) {
+        console.error("Initialization error:", error);
+        // عرض رسالة خطأ للمستخدم
+        document.body.innerHTML = `
+            <div style="padding:20px;font-family:Cairo;text-align:center">
+                <h2 style="color:red">حدث خطأ في تحميل البرنامج</h2>
+                <p>${error.message}</p>
+                <p>الرجاء تحديث الصفحة أو المحاولة لاحقاً</p>
+                <button onclick="window.location.reload()" style="padding:10px 20px;background:#0b5bd3;color:white;border:none;border-radius:5px">
+                    تحديث الصفحة
+                </button>
+            </div>
+        `;
+    }
+});
+
+    </script>
+</body>
+</html>
